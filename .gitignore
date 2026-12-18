@@ -1,0 +1,18 @@
+cat << 'EOF' > .gitignore
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.vscode/
+.idea/
+.ipynb_checkpoints/
+
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+EOF
+
+touch data/raw/.gitkeep
+touch data/processed/.gitkeep
