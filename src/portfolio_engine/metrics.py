@@ -72,3 +72,44 @@ def calculate_max_drawdown(
     drawdowns = portfolio_values / running_peak - 1
 
     return float(drawdowns.min())
+
+
+def calculate_sharpe_ratio(
+    returns: pd.Series,
+    risk_free_rate: float = 0.0,
+    periods_per_year: int = 252
+) -> float:
+    """
+    Calculate annualized Sharpe Ratio.
+
+    risk_free_rate is an annual rate expressed as a decimal.
+    Example: 0.04 means 4%.
+    """
+
+    returns = returns.dropna()
+
+    if returns.empty:
+        raise ValueError("Returns cannot be empty.")
+
+    if periods_per_year <= 0:
+        raise ValueError("Periods per year must be positive.")
+
+    if risk_free_rate <= -1:
+        raise ValueError("Risk-free rate must be greater than -100%.")
+
+    daily_risk_free_rate = (
+        (1 + risk_free_rate) ** (1 / periods_per_year)
+    ) - 1
+
+    excess_returns = returns - daily_risk_free_rate
+
+    daily_volatility = returns.std()
+
+    if daily_volatility == 0:
+        raise ValueError("Sharpe Ratio is undefined for zero volatility.")
+
+    sharpe_ratio = (
+        excess_returns.mean() / daily_volatility
+    ) * (periods_per_year ** 0.5)
+
+    return float(sharpe_ratio)
